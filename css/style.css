@@ -1,0 +1,157 @@
+@font-face { font-family: Overpass; src: url(../fonts/overpass.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: Overpass; src: url(../fonts/overpass-italic.woff2) format("woff2"); font-weight: 100 900; font-style: italic; font-display: swap; }
+:root {
+  --encre: #16201f; --doux: #46575a; --ciel: #dcebf2; --papier: #ffffff; --jaune: #ffcc00;
+  --rouge: #d71a16; --brun: #a8672b; --pre: #c4dea0; --eau: #1c6f9f;
+  --marge: clamp(1.15rem, 4vw, 4rem); --barre: 3.75rem;
+}
+* { box-sizing: border-box; min-width: 0; }
+html { background: var(--ciel); scroll-padding-top: var(--barre); -webkit-text-size-adjust: 100%; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+body { margin: 0; color: var(--encre); font: 1.0625rem/1.55 Overpass, system-ui, sans-serif; overflow-x: clip; }
+h1, h2, h3, p, ul, ol, dl, dd, figure, fieldset { margin: 0; padding: 0; border: 0; }
+ul, ol { list-style: none; }
+h1, h2, h3 { line-height: 1.05; text-wrap: balance; letter-spacing: -.025em; font-weight: 800; }
+h2 { font-size: clamp(2.3rem, 4.6vw, 3.9rem); }
+h3 { font-size: 1.5rem; line-height: 1.15; letter-spacing: -.015em; }
+p { text-wrap: pretty; max-width: 64ch; }
+a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: .09em; }
+a:hover { color: var(--rouge); }
+:focus-visible { outline: 3px solid var(--rouge); outline-offset: 3px; border-radius: 2px; }
+main:focus { outline: none; }
+.large { width: 100%; max-width: 100rem; margin-inline: auto; padding-inline: var(--marge); }
+.lecteur { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.evitement { position: fixed; z-index: 30; left: 1rem; top: -5rem; background: var(--encre); color: #fff; padding: .7rem 1.1rem; }
+.evitement:focus { top: 1rem; }
+
+/* Panneau de sentier */
+.panneaux { display: flex; flex-wrap: wrap; gap: .8rem 1rem; }
+.panneau { position: relative; isolation: isolate; display: inline-flex; align-items: center; min-height: 3.1rem; padding: .3rem 2.5rem .15rem 1.2rem; font-weight: 750; font-size: 1.1rem; line-height: 1.1; letter-spacing: 0; text-decoration: none; color: var(--encre); }
+.panneau::before, .panneau::after { content: ""; position: absolute; inset: 0; z-index: -2; background: var(--encre); clip-path: polygon(0 0, calc(100% - 1.35rem) 0, 100% 50%, calc(100% - 1.35rem) 100%, 0 100%); }
+.panneau::after { z-index: -1; inset: 2px 3.5px 2px 2px; background: var(--jaune); }
+.panneau.blanc::after { background: #fff; }
+a.panneau { transition: transform .18s; }
+a.panneau:hover { color: var(--encre); transform: translateX(.35rem); }
+
+/* Barre */
+.barre { position: fixed; inset: 0 0 auto; z-index: 20; height: var(--barre); display: flex; align-items: center; justify-content: space-between; gap: 1.2rem; padding-inline: var(--marge); background: var(--papier); }
+.barre a { display: inline-flex; align-items: center; min-height: 2.75rem; text-decoration: none; font-weight: 650; white-space: nowrap; }
+.barre .marque { font-weight: 800; font-size: 1.15rem; }
+.barre nav { display: flex; gap: clamp(1rem, 2.2vw, 2rem); overflow-x: auto; scrollbar-width: none; }
+
+/* La carte et les étapes partagent la même colonne */
+.voyage { display: grid; padding-top: var(--barre); background: linear-gradient(#cfe4ee, #eaf4f8 60%); }
+.scene, .etapes { grid-area: 1 / 1; }
+.scene { position: sticky; top: var(--barre); height: calc(100svh - var(--barre)); overflow: hidden; }
+.scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity .7s; }
+.scene.prete canvas { opacity: 1; }
+.scene.fixe { background: url(../images/carte.webp) center right / cover no-repeat; }
+.scene.fixe canvas, .scene.fixe .noms { display: none; }
+.etapes { position: relative; pointer-events: none; }
+.etape > * { pointer-events: auto; }
+.etape { min-height: calc(100svh - var(--barre)); display: grid; align-items: center; padding: 1.5rem var(--marge) 6.5rem; }
+.etape.projet { min-height: 135svh; scroll-margin-top: calc(-17.5svh - var(--barre) / 2 + 2.5rem); }
+.etape.index { min-height: 120svh; scroll-margin-top: calc(-10svh - var(--barre) / 2 + 2.5rem); }
+@media (max-height: 850px) { .etape.projet, .etape.index { align-items: start; scroll-margin-top: 0; } }
+
+.noms a { position: absolute; left: 0; top: 0; padding: .28rem .55rem .12rem; background: #fff; font-size: .92rem; font-weight: 700; line-height: 1.2; white-space: nowrap; text-decoration: none; pointer-events: auto; z-index: 1; }
+.noms a::after { content: ""; position: absolute; left: 50%; top: 100%; width: 2px; height: 1.1rem; margin-left: -1px; background: var(--encre); }
+.noms a:hover, .noms a.vise { background: var(--jaune); color: var(--encre); z-index: 2; }
+.noms a.eteint { opacity: .25; }
+
+.accueil { grid-template-rows: 1fr auto; padding-bottom: 0; padding-inline: 0; pointer-events: none; }
+.accueil-texte { max-width: 36rem; margin-inline: var(--marge); display: grid; gap: 1.5rem; }
+.accueil h1 { font-size: clamp(3.2rem, 7.6vw, 7rem); line-height: .92; letter-spacing: -.045em; font-weight: 850; }
+.accueil-texte > p { font-size: 1.2rem; line-height: 1.45; max-width: 22em; }
+.bref { display: grid; grid-template-columns: 2.1fr 1fr 1.2fr 1.2fr 1.4fr; gap: 1rem clamp(1.2rem, 2.5vw, 2.6rem); padding: 1.15rem var(--marge) 1rem; background: var(--papier); line-height: 1.38; font-size: 1rem; }
+dt { font-weight: 750; }
+.bref dt { color: var(--eau); }
+
+.fiche { width: min(100%, 33rem); background: var(--papier); padding: clamp(1.3rem, 2.4vw, 2.1rem); display: grid; gap: 1.1rem; }
+.fiche h3 { font-size: clamp(1.7rem, 2.6vw, 2.3rem); line-height: 1.05; letter-spacing: -.025em; }
+.fiche dl { display: grid; gap: .75rem; line-height: 1.48; }
+.fiche figure img { width: 100%; display: block; } figcaption { color: var(--doux); font-size: .95rem; padding-top: .3rem; }
+.periode { justify-self: start; background: var(--jaune); font-weight: 750; padding: .25rem .6rem .08rem; margin-bottom: -.4rem; }
+.liens { display: flex; flex-wrap: wrap; gap: .3rem 1.1rem; line-height: 1.35; }
+.liens span { flex-basis: 100%; font-weight: 750; }
+.liens a { padding-block: .2rem; }
+.couverture { display: flex; }
+.couverture li { flex: 1; border-top: .8rem solid var(--w); padding-top: .35rem; font-size: .95rem; line-height: 1.2; }
+.couverture li:last-child { text-align: right; }
+
+.index .fiche h2 { font-size: clamp(2.2rem, 3.6vw, 3.1rem); }
+.choix { display: grid; gap: .4rem; font-weight: 700; line-height: 1.3; }
+select { font: inherit; font-weight: 500; color: inherit; background: #fff; border: 2px solid var(--encre); border-radius: 0; min-height: 2.9rem; padding: .3rem .6rem .1rem; width: 100%; }
+.liste li { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: .5rem 0 .3rem; border-top: 1px solid #c9d5d6; line-height: 1.3; }
+.liste a { font-weight: 700; } .liste span { color: var(--doux); white-space: nowrap; font-size: .98rem; }
+.liste .eteint { opacity: .32; }
+
+/* Profil du sentier */
+.profil { position: absolute; left: calc(var(--marge) + 35.5rem); right: var(--marge); bottom: .9rem; height: 4.4rem; visibility: hidden; opacity: 0; transition: opacity .3s, visibility .3s; z-index: 3; }
+.profil.visible { visibility: visible; opacity: 1; }
+.profil svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.profil .aire { fill: #fff; } .profil .trait { fill: none; stroke: var(--rouge); stroke-width: 2.5; stroke-dasharray: 8 4; vector-effect: non-scaling-stroke; }
+.profil a { position: absolute; width: 2.4rem; height: 2.4rem; margin: -1.2rem 0 0 -1.2rem; display: grid; place-items: center; }
+.profil a::before { content: ""; width: .95rem; height: .95rem; border-radius: 50%; background: #fff; border: 3px solid var(--encre); transition: transform .2s; }
+.profil a[aria-current]::before, .profil a:hover::before { background: var(--jaune); transform: scale(1.35); }
+.profil a span { position: absolute; bottom: 2.15rem; left: 50%; transform: translateX(-50%); white-space: nowrap; font-weight: 700; font-size: .9rem; line-height: 1; background: var(--encre); color: #fff; padding: .4rem .55rem .22rem; opacity: 0; pointer-events: none; }
+.profil a[aria-current] span, .profil a:hover span, .profil a:focus-visible span { opacity: 1; }
+.profil a:first-of-type span { left: 0; transform: none; } .profil a:last-of-type span { left: auto; right: 0; transform: none; }
+
+/* Sections calmes */
+.bande { position: relative; z-index: 4; background: var(--papier); padding-block: clamp(4rem, 9vw, 7.5rem); }
+.tete { display: grid; gap: 1rem; } .tete p { font-size: 1.15rem; } .tete .echelle { font-size: 1.0625rem; color: var(--doux); } .echelle b { color: var(--encre); }
+.annees { position: sticky; top: var(--barre); z-index: 5; display: flex; background: var(--papier); padding-block: 1.4rem .8rem; margin-top: 1rem; }
+.annees label { position: relative; }
+.annees input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.annees span { display: flex; align-items: center; min-height: 2.9rem; padding: .2rem 1.3rem 0; font-weight: 700; border: 2px solid var(--encre); margin-right: -2px; }
+.annees input:checked + span { background: var(--jaune); } .annees input:hover:not(:checked) + span { background: #eef4f6; }
+.annees input:focus-visible + span { outline: 3px solid var(--rouge); outline-offset: 3px; }
+.competence { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1.15fr); gap: 1.5rem clamp(1.5rem, 4vw, 4rem); align-items: center; padding-block: 2.6rem; scroll-margin-top: calc(var(--barre) + 5rem); }
+.competence > div { display: grid; gap: .7rem; }
+.competence:target h3 { text-decoration: underline; text-decoration-color: var(--jaune); text-decoration-thickness: .28em; text-underline-offset: .12em; }
+.fait { font-size: 1.2rem; font-weight: 600; line-height: 1.38; }
+.relief { width: 100%; height: auto; overflow: visible; }
+.relief .sol { fill: var(--pre); } .courbe { stroke: var(--brun); stroke-opacity: .5; stroke-width: 1; } .courbe.base { stroke-opacity: 1; stroke-width: 1.5; }
+.arete { fill: none; stroke: var(--encre); stroke-width: 2.5; } .aplomb { stroke: var(--encre); stroke-width: 1.5; stroke-dasharray: 3 3; opacity: 0; }
+.point { cursor: pointer; } .point circle { fill: #fff; stroke: var(--encre); stroke-width: 2.5; } .point text { text-anchor: middle; font-weight: 750; font-size: 15px; fill: var(--encre); }
+.point .an { font-size: 14px; font-weight: 500; fill: var(--doux); }
+.choisi circle { fill: var(--jaune); } .choisi .aplomb { opacity: 1; } .choisi .an { font-weight: 750; fill: var(--encre); }
+
+.parcours { background: var(--ciel); }
+.poteau { position: relative; margin-top: 3rem; display: grid; gap: 2.6rem; padding-bottom: 2.6rem; }
+.poteau::before { content: ""; position: absolute; left: 1.6rem; top: -.8rem; bottom: 0; width: .7rem; background: #7b8787; }
+.poteau li { position: relative; display: grid; grid-template-columns: 1fr; }
+.poteau h3 { display: grid; grid-template-columns: 15rem 1fr; gap: 1.5rem; align-items: center; }
+.poteau h3 .panneau { font-size: 1.3rem; min-height: 3.5rem; }
+.poteau p { margin-left: 16.5rem; font-size: 1.1rem; }
+.bilan { background: var(--papier); padding: clamp(1.4rem, 3vw, 2.6rem); display: grid; grid-template-columns: 15rem 1fr; gap: 1rem 1.5rem; }
+.bilan p { font-size: 1.2rem; }
+
+.fin .large { display: grid; grid-template-columns: 1fr 1fr; gap: 3.5rem clamp(2rem, 6vw, 6rem); }
+.fin .large > div { display: grid; gap: 1.3rem; align-content: start; } .fin p { font-size: 1.15rem; overflow-wrap: anywhere; } .fin p a { display: inline-block; padding-block: .25rem; }
+#pied { position: relative; z-index: 4; background: var(--papier); padding-bottom: 2rem; color: var(--doux); }
+
+@media (max-width: 1100px) {
+  .bref { grid-template-columns: repeat(3, 1fr); }
+  .competence { grid-template-columns: 1fr 1.2fr; } .preuve { grid-column: 1 / -1; }
+}
+@media (max-width: 899px) {
+  :root { --barre: 5.6rem; }
+  .barre { flex-direction: column; align-items: stretch; justify-content: center; gap: 0; } .barre a { min-height: 2.5rem; } .barre nav { justify-content: space-between; gap: .5rem; } .barre nav a { font-size: clamp(.86rem, 3.9vw, 1.0625rem); }
+  .accueil { min-height: 0; grid-template-rows: auto auto; }
+  .accueil-texte { padding: 1.2rem 0 calc(100svh - 27.5rem); gap: 1.1rem; }
+  .accueil h1 { font-size: clamp(3rem, 14.5vw, 5.5rem); } .accueil-texte > p { font-size: 1.08rem; }
+  .bref { grid-template-columns: 1fr; }
+  .etape.projet, .etape.index { min-height: 0; align-items: start; padding: 46svh var(--marge) 24svh; }
+  .etape.index { padding-top: 60svh; }
+  .etape.projet, .etape.index { scroll-margin-top: 0; }
+  .fiche { width: 100%; max-width: 38rem; margin-inline: auto; }
+  .profil { display: none; }
+  .noms { display: none; }
+  .competence { grid-template-columns: 1fr; padding-block: 2rem; }
+  .annees span { padding-inline: .95rem; }
+  .poteau h3 { grid-template-columns: 1fr; gap: .8rem; } .poteau h3 .panneau { width: 13rem; } .poteau li { gap: .5rem; } .poteau h3, .poteau p { margin-left: 0; }
+  .poteau li { padding-left: 0; } .poteau p, .poteau h3 { padding-left: 0; } .poteau::before { display: none; }
+  .bilan, .fin .large { grid-template-columns: 1fr; }
+}
