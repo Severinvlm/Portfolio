@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Séverin von Allmen – Portfolio</title>
+    <meta
+      name="description"
+      content="Séverin von Allmen, étudiant en informatique en alternance : développement, serveurs et réseaux, gestion de projet."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600&family=Newsreader:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <nav aria-label="Menu principal">
+      <div>
+        <b>Séverin von Allmen</b>
+        <a href="#accueil">Accueil</a><a href="#competences">Compétences</a
+        ><a href="#projets">Projets</a><a href="#parcours">Parcours</a
+        ><a href="#cv">CV</a><a href="#contact">Contact</a>
+      </div>
+    </nav>
+
+    <main>
+      <section id="accueil" class="hero">
+        <div>
+          <h1>Séverin von Allmen</h1>
+          <p class="lead">
+            Étudiant en informatique en alternance dans une école
+            franco-allemande de Toulouse. Je développe des applications,
+            j’assure le support et j’administre des serveurs et réseaux.
+            Bilingue français-allemand, anglais courant (B2).
+          </p>
+          <p class="lead">
+            Je cherche à rejoindre une équipe technique, idéalement dans une
+            entreprise de services du numérique, avec une ouverture à
+            l’international.
+          </p>
+          <p>
+            <a class="btn" href="#projets">Voir mes projets</a
+            ><a class="btn alt" href="cv.pdf">Télécharger mon CV</a>
+          </p>
+        </div>
+        <div class="photo">
+          <img
+            src="photo.jpeg"
+            alt="Portrait de Séverin von Allmen"
+            onerror="this.replaceWith('Votre photo ici')"
+          />
+        </div>
+        <dl class="bref">
+          <dt>Je recherche</dt>
+          <dd>
+            Un poste de technicien support niveau 2 ou d’administrateur systèmes
+            junior
+          </dd>
+          <dt>Disponible</dt>
+          <dd>À la fin de mon diplôme [date à préciser]</dd>
+          <dt>Où</dt>
+          <dd>Toulouse, avec une ouverture à l’international</dd>
+          <dt>Formation</dt>
+          <dd>Informatique, en alternance [nom du diplôme]</dd>
+          <dt>Langues</dt>
+          <dd>Français et allemand (bilingue), anglais (B2)</dd>
+        </dl>
+      </section>
+
+      <section id="competences">
+        <h2>Mes compétences</h2>
+        <p class="lead">
+          Six domaines dans lesquels j’ai progressé depuis la 1re année. Chacun
+          renvoie aux projets qui le prouvent.
+        </p>
+        <p>
+          Niveaux : 0 pas abordé, 1 découverte, 2 avec aide, 3 autonome, 4 à
+          l’aise, 5 capable de former.
+        </p>
+        <div
+          class="pick"
+          id="years"
+          role="group"
+          aria-label="Choisir une année"
+        ></div>
+        <div class="grid" id="compGrid"></div>
+      </section>
+
+      <section id="projets">
+        <h2>Mes projets</h2>
+        <p class="lead">
+          Chaque projet indique le besoin, ma solution et le résultat, avec les
+          compétences travaillées.
+        </p>
+        <div
+          class="pick"
+          id="filters"
+          role="group"
+          aria-label="Filtrer par compétence"
+        ></div>
+        <div class="grid" id="projGrid"></div>
+      </section>
+
+      <section id="parcours">
+        <h2>Mon parcours</h2>
+        <ol class="steps">
+          <li>
+            <h3>1re année : les bases</h3>
+            Programmation (Java, Python), bases de données Oracle,
+            administration d’un serveur Linux, premiers échanges avec un client.
+          </li>
+          <li>
+            <h3>2e année : le monde professionnel</h3>
+            Alternance depuis la rentrée 2025 au service informatique d’une
+            école de 400 élèves : support utilisateurs, inventaire du parc,
+            serveur virtuel, réseau.
+          </li>
+          <li>
+            <h3>3e année : des projets plus ambitieux</h3>
+            Développement d’un éditeur de niveaux pour un éditeur de jeu vidéo,
+            avec un vrai client, un cahier des charges et un rendu documenté.
+          </li>
+          <li>
+            <h3>Ce qui a changé pour moi</h3>
+            Je suis passé de l’exécution de consignes à la prise d’initiative :
+            autonome sur le support en 5-6 semaines, puis en charge de tâches
+            d’administration sous supervision, puis responsable de la relation
+            avec un client sur un projet.
+          </li>
+        </ol>
+      </section>
+
+      <section id="cv">
+        <h2>Mon CV</h2>
+        <p>Disponible en PDF, mis à jour avec mon alternance.</p>
+        <p><a class="btn" href="cv.pdf">Télécharger le CV (PDF)</a></p>
+      </section>
+
+      <section id="contact">
+        <h2>Me contacter</h2>
+        <p>
+          Par e-mail :
+          <a href="mailto:severinvonallmen@gmail.com"
+            >severinvonallmen@gmail.com</a
+          ><br />
+          Mon code :
+          <a href="https://github.com/Severinvlm">github.com/Severinvlm</a>
+        </p>
+        <!-- Remplacez VOTRE_ID par l’identifiant de formulaire créé sur formspree.io -->
+        <form action="https://formspree.io/f/VOTRE_ID" method="POST">
+          <label
+            >Votre nom<input name="name" required autocomplete="name"
+          /></label>
+          <label
+            >Votre e-mail<input
+              type="email"
+              name="email"
+              required
+              autocomplete="email"
+          /></label>
+          <label
+            >Votre message<textarea name="message" rows="5" required></textarea>
+          </label>
+          <button class="btn" type="submit">Envoyer le message</button>
+        </form>
+      </section>
+    </main>
+    <footer>© 2026 Séverin von Allmen</footer>
+
+    <script src="script.js" defer></script>
+  </body>
+</html>
